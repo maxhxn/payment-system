@@ -1,22 +1,24 @@
 # Payment System
 
-A payment system with double entry ledger, merchant wallet, mock PSP, and reconciliation.
+A payment system with a double-entry ledger, merchant wallet, mock PSP, and reconciliation.
 
-## Architecture (V1) 
+## Architecture (V1)
 
-### V1 (MVP) includes:
+![V1 Architecture](/diagrams/ps_v1.png)
 
-- Double Entry Ledger
-- Merchant Wallet
+### V1 (MVP) Includes
+
+- Double-entry ledger
+- Merchant wallet
 - HTTP/1.1 endpoints
-- Postgres Integration
-- Mock Payment Service Provider (External Service)
+- PostgreSQL integration
+- Mock payment service provider (external service)
 - Reconciliation
 
-### V2 includes:
+### V2 Includes
 
 - HTTP/2 (optional)
-- Kafka internally
-- Performance and Load testing
-- Engineering Docs
-- More Engineering
+- Kafka integration
+- Performance and load testing
+- Engineering documentation
+- Additional engineering improvements
