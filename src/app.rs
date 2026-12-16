@@ -4,6 +4,8 @@ use axum::{Json, Router, routing::get, serve};
 use serde::Serialize;
 use tokio::net::TcpListener;
 
+use crate::config::configurations::SystemConfig;
+
 #[derive(Serialize)]
 struct HealthCheckResponse {
     service: String,
@@ -23,8 +25,11 @@ fn router() -> Router {
     Router::new().route("/ps/v1/health", get(healthcheck))
 }
 
-pub async fn start_server() -> Result<()> {
-    let listener = TcpListener::bind("0.0.0.0:3000").await?;
+pub async fn start_server(configs: SystemConfig) -> Result<()> {
+    let listener = TcpListener::bind(format!("{}:{}", configs.server.host, configs.server.port)).await?;
     serve(listener, router()).await?;
+
+    println!("System is up at: {}", configs.server.base_url);
+
     Ok(())
 }
