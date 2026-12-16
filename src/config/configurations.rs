@@ -15,8 +15,8 @@ pub struct ServerConfig {
     pub base_url: String,
 }
 
-impl SystemConfig {
-    pub fn default() -> Self {
+impl Default for SystemConfig {
+    fn default() -> Self {
         let _ = dotenvy::dotenv();
         let p: u16 = env::var("PORT")
             .expect("env varaible PORT should be set")
