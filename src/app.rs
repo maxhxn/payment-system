@@ -1,10 +1,11 @@
-use std::io::Result;
+use std::{io::Result, sync::Arc};
 
 use axum::{Json, Router, routing::get, serve};
 use serde::Serialize;
 use tokio::net::TcpListener;
 
-use crate::config::configurations::SystemConfig;
+use crate::{config::configurations::SystemConfig, database::db::establish_connection, state::AppState};
+
 
 #[derive(Serialize)]
 struct HealthCheckResponse {
@@ -21,13 +22,21 @@ async fn healthcheck() -> Json<HealthCheckResponse> {
     })
 }
 
-fn router() -> Router {
-    Router::new().route("/ps/v1/health", get(healthcheck))
+fn router(app_state: Arc<AppState>) -> Router {
+    Router::new()
+        .route("/ps/v1/health", get(healthcheck))
+        .with_state(app_state)
 }
 
 pub async fn start_server(configs: SystemConfig) -> Result<()> {
-    let listener = TcpListener::bind(format!("{}:{}", configs.server.host, configs.server.port)).await?;
-    serve(listener, router()).await?;
+    // establishing database connection
+    let pool = establish_connection(configs.database.db_url).await.unwrap();
+    let app_state = Arc::new(AppState { db: pool.clone() });
+
+    // spinning up a server
+    let listener =
+        TcpListener::bind(format!("{}:{}", configs.server.host, configs.server.port)).await?;
+    serve(listener, router(app_state)).await?;
 
     println!("System is up at: {}", configs.server.base_url);
 
