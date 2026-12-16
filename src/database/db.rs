@@ -1,5 +1,5 @@
-use std::path::Path;
 use sqlx::{PgPool, migrate::Migrator, postgres::PgPoolOptions};
+use std::path::Path;
 
 pub async fn establish_connection(db_url: String) -> Result<PgPool, sqlx::Error> {
     let pool = PgPoolOptions::new()

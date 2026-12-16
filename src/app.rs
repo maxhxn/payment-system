@@ -1,4 +1,4 @@
-use std::{io::Result, };
+use std::io::Result;
 
 use axum::{Json, Router, routing::get, serve};
 use serde::Serialize;
@@ -6,7 +6,6 @@ use sqlx::PgPool;
 use tokio::net::TcpListener;
 
 use crate::{config::configurations::SystemConfig, database::db::establish_connection};
-
 
 #[derive(Serialize)]
 struct HealthCheckResponse {
