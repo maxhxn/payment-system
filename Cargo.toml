@@ -26,3 +26,4 @@ time = { version = "0.3", features = ["serde", "formatting", "macros"] }
 uuid = { version = "1", features = ["v7", "serde"] }
 rust_decimal = "1"
 dotenvy = "0.15"
+thiserror = "2"
