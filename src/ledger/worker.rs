@@ -22,7 +22,7 @@ pub async fn ledger_worker(pool: PgPool) {
             _ = reconcile_tick.tick() => {
                 match reconcile(&pool).await {
                     Ok(()) => println!("reconcile ok"),
-                    Err(e) => eprintln!("reconcile FAILED: {:?}", e), 
+                    Err(e) => eprintln!("reconcile FAILED: {:?}", e),
                 }
             }
             _ = snapshot_tick.tick() => {

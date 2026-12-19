@@ -1,2 +1,2 @@
-pub mod paymenthandlers;
 pub mod error;
+pub mod paymenthandlers;

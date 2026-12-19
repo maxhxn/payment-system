@@ -1,14 +1,12 @@
-
-
 #[allow(unused)]
 
 pub async fn new_payment_event() {
     /*
     1 convert incoming event to valid event e.try_from(e)?
-    2 check if user and merchant are in accounts table if not insert if yes move 
+    2 check if user and merchant are in accounts table if not insert if yes move
       forward
     3 db txn
-        - check the checkout_id on conflict check request hash if hash is same then 
+        - check the checkout_id on conflict check request hash if hash is same then
           its retry else key is being used for different hash give 422 error
         - insert into payment_event table
         - insert into payment_order table
@@ -18,7 +16,6 @@ pub async fn new_payment_event() {
     */
     todo!()
 }
-
 
 #[allow(unused)]
 

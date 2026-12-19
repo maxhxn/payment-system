@@ -5,9 +5,9 @@ use crate::{ledger::error::LedgerError, models::ledger::LedgerEntry};
 const INSERT_SQL: &str = "INSERT INTO ledger (txn_id, account_id, entry_type, amount)
                           VALUES ($1, $2, $3, $4)";
 
-const UPDATE_BALANCE_QUERY : &str= "UPDATE accounts SET balance  = balance - $1 WHERE id  = $2";
+const UPDATE_BALANCE_QUERY: &str = "UPDATE accounts SET balance  = balance - $1 WHERE id  = $2";
 
-pub async fn post_txn(pool: &PgPool, entry: LedgerEntry) -> Result<(), LedgerError>{
+pub async fn post_txn(pool: &PgPool, entry: LedgerEntry) -> Result<(), LedgerError> {
     if entry.amount <= 0 {
         return Err(LedgerError::InvalidAmount);
     }
@@ -22,7 +22,7 @@ pub async fn post_txn(pool: &PgPool, entry: LedgerEntry) -> Result<(), LedgerErr
         .bind(entry.amount)
         .execute(&mut *tx)
         .await?;
-    
+
     // inserting merchant entry
     sqlx::query(INSERT_SQL)
         .bind(entry.transaction_id)
@@ -54,7 +54,7 @@ pub async fn post_txn(pool: &PgPool, entry: LedgerEntry) -> Result<(), LedgerErr
                 SUM(CASE WHEN entry_type = 'credit' THEN amount ELSE 0 END)
             FROM ledger
             WHERE txn_id = $1;
-        "
+        ",
     )
     .bind(entry.transaction_id)
     .fetch_one(&mut *tx)
@@ -62,7 +62,10 @@ pub async fn post_txn(pool: &PgPool, entry: LedgerEntry) -> Result<(), LedgerErr
 
     if net != 0 {
         tx.rollback().await?;
-        return Err(LedgerError::Unbalanced { txn_id: entry.transaction_id, net })
+        return Err(LedgerError::Unbalanced {
+            txn_id: entry.transaction_id,
+            net,
+        });
     }
 
     tx.commit().await?;
@@ -95,7 +98,7 @@ pub async fn snapshot(pool: &PgPool) -> Result<u64, LedgerError> {
 // periodic reconciliation every hour
 pub async fn reconcile(pool: &PgPool) -> Result<(), LedgerError> {
     let mut tx = pool.begin().await?;
-    
+
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         .execute(&mut *tx)
         .await?;
@@ -110,7 +113,7 @@ pub async fn reconcile(pool: &PgPool) -> Result<(), LedgerError> {
     .fetch_all(&mut *tx)
     .await?;
 
-    let drifted:Vec<uuid::Uuid> = sqlx::query_scalar(
+    let drifted: Vec<uuid::Uuid> = sqlx::query_scalar(
         "SELECT a.id AS account_id,
                 a.balance AS stored,
                 COALESCE(l.net, 0)::BIGINT AS computed
@@ -126,13 +129,15 @@ pub async fn reconcile(pool: &PgPool) -> Result<(), LedgerError> {
     .fetch_all(&mut *tx)
     .await?;
 
-    tx.commit().await?; 
+    tx.commit().await?;
 
     if !unbalanced.is_empty() {
-        return Err(LedgerError::UnbalancedTransactions {txns: unbalanced});
+        return Err(LedgerError::UnbalancedTransactions { txns: unbalanced });
     }
     if !drifted.is_empty() {
-        return Err(LedgerError::BalanceDrift{ accounts_drifted: drifted});
+        return Err(LedgerError::BalanceDrift {
+            accounts_drifted: drifted,
+        });
     }
 
     Ok(())

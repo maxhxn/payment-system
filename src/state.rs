@@ -4,5 +4,5 @@ use sqlx::PgPool;
 #[derive(Clone)]
 pub struct State {
     pub db: PgPool,
-    pub base_url: String
+    pub base_url: String,
 }

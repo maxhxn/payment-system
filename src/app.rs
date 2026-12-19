@@ -1,10 +1,13 @@
-use std::{io::Result};
+use std::io::Result;
 
 use axum::{Json, Router, routing::get, serve};
 use serde::Serialize;
 use tokio::net::TcpListener;
 
-use crate::{config::configurations::SystemConfig, database::db::establish_connection, ledger::worker::ledger_worker, shutdown, state::State};
+use crate::{
+    config::configurations::SystemConfig, database::db::establish_connection,
+    ledger::worker::ledger_worker, shutdown, state::State,
+};
 
 #[derive(Serialize)]
 struct HealthCheckResponse {
@@ -33,12 +36,15 @@ pub async fn start_server(configs: SystemConfig) -> Result<()> {
 
     let worker = tokio::spawn(ledger_worker(pool.clone()));
 
-    let app_state = State {db: pool, base_url: configs.server.base_url.clone()};
+    let app_state = State {
+        db: pool,
+        base_url: configs.server.base_url.clone(),
+    };
 
     // spinning up a server
     let listener =
         TcpListener::bind(format!("{}:{}", configs.server.host, configs.server.port)).await?;
-    
+
     serve(listener, router(app_state))
         .with_graceful_shutdown(shutdown::shutdown_signal())
         .await?;
