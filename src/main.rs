@@ -3,6 +3,8 @@ mod config;
 mod database;
 mod ledger;
 mod state;
+mod handlers;
+mod models;
 mod shutdown;
 
 use crate::config::configurations;
