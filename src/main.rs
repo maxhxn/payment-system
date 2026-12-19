@@ -5,6 +5,7 @@ mod ledger;
 mod state;
 mod handlers;
 mod models;
+mod repositories;
 mod shutdown;
 
 use crate::config::configurations;
