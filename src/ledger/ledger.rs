@@ -1,14 +1,6 @@
 use sqlx::PgPool;
 
-use crate::ledger::error::LedgerError;
-
-struct LedgerEntry {
-    transaction_id: uuid::Uuid,
-    user_account_id: uuid::Uuid,
-    merchant_account_id: uuid::Uuid,
-    amount: i64,
-}
-
+use crate::{ledger::error::LedgerError, models::ledger::LedgerEntry};
 
 const INSERT_SQL: &str = "INSERT INTO ledger (txn_id, account_id, entry_type, amount)
                           VALUES ($1, $2, $3, $4)";
@@ -25,7 +17,7 @@ pub async fn post_txn(pool: &PgPool, entry: LedgerEntry) -> Result<(), LedgerErr
     // inserting user entry
     sqlx::query(INSERT_SQL)
         .bind(entry.transaction_id)
-        .bind(entry.user_account_id)
+        .bind(entry.payer_account_id)
         .bind("debit")
         .bind(entry.amount)
         .execute(&mut *tx)
@@ -43,7 +35,7 @@ pub async fn post_txn(pool: &PgPool, entry: LedgerEntry) -> Result<(), LedgerErr
     //updating user balance in accounts table
     sqlx::query(UPDATE_BALANCE_QUERY)
         .bind(entry.amount)
-        .bind(entry.user_account_id)
+        .bind(entry.payer_account_id)
         .execute(&mut *tx)
         .await?;
 
