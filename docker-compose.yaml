@@ -29,6 +29,8 @@ services:
       HOST: 0.0.0.0
       PSP_BASE_URL: http://mock-psp:8081
       WEBHOOK_CALLBACK_URL: http://payment-core:8080/webhooks/psp
+      PSP_WEBHOOK_SECRET: dev-webhook-secret
+      RUST_LOG: payment_system=info
     depends_on:
       db:
         condition: service_healthy
@@ -45,6 +47,11 @@ services:
       - "8081:8081"
     environment:
       PORT: "8081"
+      HOST: 0.0.0.0
+      PSP_MIN_LATENCY_MS: "100"
+      PSP_MAX_LATENCY_MS: "800"
+      PSP_FAIL_RATE_PERCENT: "10"
+      RUST_LOG: mock_psp=info
 
 volumes:
   pgdata:
