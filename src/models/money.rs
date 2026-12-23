@@ -28,6 +28,32 @@ pub fn to_minor_units(amount: Decimal, currency: Currency) -> Result<i64, Amount
         .ok_or(AmountError::Overflow)
 }
 
+#[allow(dead_code)]
 pub fn from_minor_units(minor: i64, currency: Currency) -> Option<Decimal> {
     Some(Decimal::new(minor, u32::from(currency.exponent()?)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rust_decimal::Decimal;
+    use std::str::FromStr;
+
+    #[test]
+    fn converts_usd_to_cents() {
+        let v = to_minor_units(Decimal::from_str("12.34").unwrap(), Currency::USD).unwrap();
+        assert_eq!(v, 1234);
+    }
+
+    #[test]
+    fn rejects_too_many_decimals() {
+        let err = to_minor_units(Decimal::from_str("1.001").unwrap(), Currency::USD).unwrap_err();
+        assert!(matches!(err, AmountError::TooPrecise));
+    }
+
+    #[test]
+    fn rejects_non_positive() {
+        let err = to_minor_units(Decimal::from_str("0.00").unwrap(), Currency::USD).unwrap_err();
+        assert!(matches!(err, AmountError::NotPositive));
+    }
 }
