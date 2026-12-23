@@ -1,6 +1,11 @@
-**/target/
-.git/
+target
+.git
 .gitignore
-**/.env
-Dockerfile
+.env
+.env.*
+docker-compose.yaml
 docker-compose.yml
+Dockerfile
+.github
+README.md
+diagrams
