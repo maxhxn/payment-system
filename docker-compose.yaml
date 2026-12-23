@@ -18,12 +18,15 @@ services:
   payment-core:
     build:
       context: .
+      dockerfile: Dockerfile
       args:
-        BIN_NAME: payment-system 
+        BIN_NAME: payment-system
     ports:
       - "8080:8080"
     environment:
       DATABASE_URL: postgres://postgres:password@db:5432/payment_db
+      PORT: "8080"
+      HOST: 0.0.0.0
       PSP_BASE_URL: http://mock-psp:8081
       WEBHOOK_CALLBACK_URL: http://payment-core:8080/webhooks/psp
     depends_on:
@@ -35,13 +38,13 @@ services:
   mock-psp:
     build:
       context: .
+      dockerfile: Dockerfile
       args:
-        BIN_NAME: mock-psp 
+        BIN_NAME: mock-psp
     ports:
       - "8081:8081"
     environment:
-      PORT: 8081
-      TARGET_WEBHOOK_URL: http://payment-core:8080/webhooks/psp
+      PORT: "8081"
 
 volumes:
   pgdata:
