@@ -16,4 +16,10 @@ pub enum LedgerError {
 
     #[error("{} account(s) drifted from ledger: {0:?}", accounts_drifted.len())]
     BalanceDrift { accounts_drifted: Vec<Uuid> },
+
+    #[error("insufficient funds for account {account_id}")]
+    InsufficientFunds { account_id: Uuid },
+
+    #[error("account not found: {account_id}")]
+    AccountNotFound { account_id: Uuid },
 }

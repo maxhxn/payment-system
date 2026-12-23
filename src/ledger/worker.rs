@@ -3,7 +3,7 @@ use std::time::Duration;
 use sqlx::PgPool;
 use tokio::time::{Instant, MissedTickBehavior, interval, interval_at};
 
-use crate::ledger::ledger::{reconcile, snapshot};
+use crate::ledger::ops::{reconcile, snapshot};
 
 pub async fn ledger_worker(pool: PgPool) {
     // setting timer for reconciler 1 hours
