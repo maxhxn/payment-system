@@ -2,7 +2,10 @@
 -- accounts
 CREATE TYPE account AS ENUM ('user', 'merchant');
 CREATE DOMAIN currency_code AS CHAR(3) CHECK (VALUE ~ '^[A-Z]{3}$');
+CREATE TABLE merchants (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
+);
 CREATE TABLE accounts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     account_type account NOT NULL,
@@ -41,24 +44,24 @@ CREATE TABLE balance_snapshots (
 );
 
 -- payment_event table
-CREATE TABLE payment_event {
+CREATE TABLE payment_events (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     checkout_id UUID NOT NULL,
     payer_account_id UUID NOT NULL REFERENCES accounts (id),
     request_hash BYTEA NOT NULL,
     payload JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-}
+)
 
 CREATE INDEX payment_events_payer_idx ON payment_events (payer_account_id, created_at DESC);
 
 -- payment_order table 
 CREATE TYPE state AS ENUM ('not_started', 'pending', 'success', 'failed')
 
-CREATE TABLE payment_order {
+CREATE TABLE payment_orders (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    event_id UUID NOT NULL REFERENCES payment_event (id),
-    merchant_account_id UUID NOT NULL REFERENCES account (id),
+    event_id UUID NOT NULL REFERENCES payment_events (id),
+    merchant_account_id UUID NOT NULL REFERENCES accounts (id),
     amount positive_amount NOT NULL,
     currency currency_code NOT NULL,
     status state NOT NULL DEFAULT 'not_started',
@@ -67,7 +70,7 @@ CREATE TABLE payment_order {
     failure_reason TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-}
+)
 
 CREATE INDEX payment_orders_event_idx    ON payment_orders (event_id);
 CREATE INDEX payment_orders_merchant_idx ON payment_orders (merchant_account_id, created_at DESC);
